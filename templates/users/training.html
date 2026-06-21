@@ -1,0 +1,184 @@
+{% extends 'users/userbase.html' %}
+{% block title %}Train Model — WBC{% endblock %}
+{% block page_title %}Model Training{% endblock %}
+
+{% block content %}
+
+{% if trained %}
+<!-- ══ RESULTS ══════════════════════════════════════════════════════════ -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card text-center p-3">
+      <i class="bi bi-bar-chart-fill text-success" style="font-size:2rem;"></i>
+      <h3 class="fw-bold text-success mt-1">{{ final_acc }}%</h3>
+      <p class="text-muted mb-0 small">Best Validation Accuracy</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center p-3">
+      <i class="bi bi-graph-down text-warning" style="font-size:2rem;"></i>
+      <h3 class="fw-bold text-warning mt-1">{{ final_loss }}</h3>
+      <p class="text-muted mb-0 small">Best Validation Loss</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center p-3">
+      <i class="bi bi-check-circle-fill text-primary" style="font-size:2rem;"></i>
+      <h3 class="fw-bold text-primary mt-1">5</h3>
+      <p class="text-muted mb-0 small">Classes Trained</p>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h6 class="fw-semibold mb-2">Accuracy Curve</h6>
+      <img src="data:image/png;base64,{{ acc_chart }}" class="img-fluid rounded">
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h6 class="fw-semibold mb-2">Loss Curve</h6>
+      <img src="data:image/png;base64,{{ loss_chart }}" class="img-fluid rounded">
+    </div>
+  </div>
+</div>
+
+<div class="card p-3 mb-4">
+  <h6 class="fw-semibold mb-2">Confusion Matrix</h6>
+  <img src="data:image/png;base64,{{ cm_chart }}" class="img-fluid rounded" style="max-width:600px;">
+</div>
+
+<div class="card p-3 mb-4">
+  <h6 class="fw-semibold mb-3">Per-Class Classification Report</h6>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle">
+      <thead class="table-light">
+        <tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>Support</th></tr>
+      </thead>
+      <tbody>
+        {% for row in report_rows %}
+        <tr>
+          <td><span class="badge bg-primary">{{ row.name }}</span></td>
+          <td>{{ row.precision }}</td>
+          <td>{{ row.recall }}</td>
+          <td><strong>{{ row.f1 }}</strong></td>
+          <td class="text-muted">{{ row.support }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="text-center">
+  <a href="{% url 'predictions' %}" class="btn btn-primary btn-lg me-2">
+    <i class="bi bi-search me-1"></i>Classify an Image
+  </a>
+  <a href="{% url 'training' %}" class="btn btn-outline-secondary btn-lg">
+    <i class="bi bi-arrow-repeat me-1"></i>Retrain
+  </a>
+</div>
+
+{% else %}
+<!-- ══ DATASET STATUS + LAUNCH ══════════════════════════════════════════ -->
+
+{% if ds_errors %}
+<div class="alert alert-danger mb-4">
+  <h6 class="fw-bold"><i class="bi bi-exclamation-triangle me-2"></i>Dataset Issues Found</h6>
+  <ul class="mb-0 mt-2">
+    {% for err in ds_errors %}
+    <li>{{ err }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<!-- Dataset checker table -->
+<div class="card p-4 mb-4">
+  <h6 class="fw-semibold mb-3"><i class="bi bi-folder2-open me-2 text-primary"></i>Dataset Status</h6>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Class</th><th>Train Images</th><th>Test Images</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for row in class_table %}
+        <tr>
+          <td><span class="badge bg-secondary">{{ row.name }}</span></td>
+          <td>{{ row.train }}</td>
+          <td>{{ row.test }}</td>
+          <td>
+            {% if row.train > 0 and row.test > 0 %}
+              <span class="badge bg-success">Ready</span>
+            {% elif row.train > 0 %}
+              <span class="badge bg-warning text-dark">No test images</span>
+            {% else %}
+              <span class="badge bg-danger">Missing</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot class="table-light fw-semibold">
+        <tr>
+          <td>Total</td>
+          <td>{{ total_train }}</td>
+          <td>{{ total_test }}</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+
+<!-- Folder structure guide -->
+<div class="alert alert-info mb-4">
+  <h6 class="fw-bold"><i class="bi bi-folder-fill me-2"></i>Required Folder Structure</h6>
+  <pre class="mb-0 mt-2" style="font-size:.82rem;">WBC_Enhanced/
+└── media/
+    └── main_dataset/
+        ├── train/
+        │   ├── BASOPHIL/      ← put .jpg/.png images here
+        │   ├── EOSINOPHIL/
+        │   ├── LYMPHOCYTE/
+        │   ├── MONOCYTE/
+        │   └── NEUTROPHIL/
+        └── test/
+            ├── BASOPHIL/
+            ├── EOSINOPHIL/
+            ├── LYMPHOCYTE/
+            ├── MONOCYTE/
+            └── NEUTROPHIL/</pre>
+  <p class="mt-2 mb-0 small">
+    <strong>Dataset source:</strong>
+    <a href="https://www.kaggle.com/datasets/paultimothymooney/blood-cells" target="_blank">
+      Kaggle Blood Cell Images
+    </a> — copy the existing 4 class folders, add BASOPHIL images separately.
+  </p>
+</div>
+
+<!-- Train button (only enabled if dataset is ready) -->
+<div class="card p-4 text-center">
+  {% if ready %}
+    <h5 class="fw-bold text-success mb-1"><i class="bi bi-check-circle me-2"></i>Dataset is ready!</h5>
+    <p class="text-muted mb-3">{{ total_train }} training images · {{ total_test }} test images across 5 classes.</p>
+    <form method="POST" action="{% url 'training' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary btn-lg px-5 fw-semibold" id="trainBtn"
+              onclick="this.innerHTML='<span class=\'spinner-border spinner-border-sm me-2\'></span>Training… (may take several minutes)'; this.disabled=true; this.form.submit();">
+        <i class="bi bi-play-fill me-2"></i>Start Training
+      </button>
+    </form>
+  {% else %}
+    <h5 class="fw-bold text-danger mb-1"><i class="bi bi-x-circle me-2"></i>Dataset not ready</h5>
+    <p class="text-muted mb-0">Add images to the folders above, then refresh this page.</p>
+    <a href="{% url 'training' %}" class="btn btn-outline-primary mt-3">
+      <i class="bi bi-arrow-clockwise me-1"></i>Refresh Status
+    </a>
+  {% endif %}
+</div>
+
+{% endif %}
+{% endblock %}

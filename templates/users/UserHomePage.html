@@ -1,0 +1,82 @@
+{% extends 'users/userbase.html' %}
+{% block title %}User Home — WBC{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="row g-4">
+
+  <!-- Hero card -->
+  <div class="col-12">
+    <div class="card p-4" style="background:linear-gradient(135deg,#4361ee,#480ca8);color:#fff;">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <h3 class="fw-bold mb-2">WBC Classification using CNN</h3>
+          <p class="mb-3 opacity-85">
+            This system uses a deep Convolutional Neural Network to identify
+            <strong>5 types of White Blood Cells</strong> from microscopy images.
+            Train the model on your dataset or upload an image to get an instant prediction.
+          </p>
+          <div class="d-flex gap-2 flex-wrap">
+            <a href="{% url 'training' %}" class="btn btn-light fw-semibold">
+              <i class="bi bi-cpu me-1"></i>Train Model
+            </a>
+            <a href="{% url 'predictions' %}" class="btn btn-outline-light fw-semibold">
+              <i class="bi bi-search me-1"></i>Classify Image
+            </a>
+          </div>
+        </div>
+        <div class="col-md-4 text-center d-none d-md-block">
+          <i class="bi bi-droplet-half" style="font-size:6rem;opacity:.4;"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WBC info cards — hardcoded, no split filter -->
+  <div class="col-md-4">
+    <div class="card p-3 h-100">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="rounded-circle d-inline-block" style="width:10px;height:10px;background:#f72585;"></span>
+        <h6 class="fw-bold mb-0 text-primary">BASOPHIL</h6>
+      </div>
+      <p class="text-muted small mb-0">Rarest WBC (≈1%). Involved in allergic reactions and parasitic infections.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 h-100">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="rounded-circle d-inline-block" style="width:10px;height:10px;background:#4361ee;"></span>
+        <h6 class="fw-bold mb-0 text-primary">EOSINOPHIL</h6>
+      </div>
+      <p class="text-muted small mb-0">Fights parasites and allergies (≈2–4% of WBCs).</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 h-100">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="rounded-circle d-inline-block" style="width:10px;height:10px;background:#7209b7;"></span>
+        <h6 class="fw-bold mb-0 text-primary">LYMPHOCYTE</h6>
+      </div>
+      <p class="text-muted small mb-0">B-cells and T-cells of adaptive immunity (≈20–40%).</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 h-100">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="rounded-circle d-inline-block" style="width:10px;height:10px;background:#3a86ff;"></span>
+        <h6 class="fw-bold mb-0 text-primary">MONOCYTE</h6>
+      </div>
+      <p class="text-muted small mb-0">Largest WBC; differentiates into macrophages (≈2–8%).</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 h-100">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="rounded-circle d-inline-block" style="width:10px;height:10px;background:#06d6a0;"></span>
+        <h6 class="fw-bold mb-0 text-primary">NEUTROPHIL</h6>
+      </div>
+      <p class="text-muted small mb-0">Most abundant WBC; first-line bacterial defence (≈50–70%).</p>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

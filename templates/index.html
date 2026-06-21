@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}WBC Classification — Home{% endblock %}
+{% block content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center" style="background:linear-gradient(135deg,#4361ee 0%,#3f37c9 50%,#480ca8 100%);">
+  <div class="text-center text-white px-4">
+    <div class="mb-4">
+      <i class="bi bi-droplet-fill" style="font-size:4rem;color:#f72585;"></i>
+    </div>
+    <h1 class="display-4 fw-bold mb-3">WBC Classification</h1>
+    <p class="lead mb-2">AI-Powered White Blood Cell Detection</p>
+    <p class="mb-5 opacity-75">Classifying 5 WBC types using Deep Convolutional Neural Networks:<br>
+      <strong>Basophil · Eosinophil · Lymphocyte · Monocyte · Neutrophil</strong>
+    </p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="{% url 'AdminLogin' %}" class="btn btn-light btn-lg px-4 fw-semibold">
+        <i class="bi bi-shield-lock me-2"></i>Admin Login
+      </a>
+      <a href="{% url 'UserLogin' %}" class="btn btn-outline-light btn-lg px-4 fw-semibold">
+        <i class="bi bi-person-circle me-2"></i>User Login
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

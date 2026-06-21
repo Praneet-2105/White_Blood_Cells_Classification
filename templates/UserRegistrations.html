@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}User Registration{% endblock %}
+{% block content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center" style="background:#f0f2f5;">
+  <div class="card shadow-lg" style="width:550px;border-radius:16px;border:none;">
+    <div class="card-body p-5">
+      <div class="text-center mb-4">
+        <i class="bi bi-person-plus-fill text-primary" style="font-size:3rem;"></i>
+        <h3 class="fw-bold mt-2">Create Account</h3>
+      </div>
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} py-2">{{ message }}</div>
+      {% endfor %}
+      <form method="POST" action="{% url 'UserRegisterForm' %}">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-12">
+            <input type="text" name="name" class="form-control" placeholder="Full Name" required>
+          </div>
+          <div class="col-6">
+            <input type="text" name="loginid" class="form-control" placeholder="Login ID" required>
+          </div>
+          <div class="col-6">
+            <input type="password" name="password" class="form-control" placeholder="Password" required>
+          </div>
+          <div class="col-6">
+            <input type="tel" name="mobile" class="form-control" placeholder="Mobile" maxlength="15" required>
+          </div>
+          <div class="col-6">
+            <input type="email" name="email" class="form-control" placeholder="Email" required>
+          </div>
+          <div class="col-12">
+            <input type="text" name="locality" class="form-control" placeholder="Locality" required>
+          </div>
+          <div class="col-12">
+            <textarea name="address" class="form-control" placeholder="Address" rows="2" required></textarea>
+          </div>
+          <div class="col-6">
+            <input type="text" name="city" class="form-control" placeholder="City" required>
+          </div>
+          <div class="col-6">
+            <input type="text" name="state" class="form-control" placeholder="State" required>
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary w-100 fw-semibold">Register</button>
+          </div>
+        </div>
+      </form>
+      <div class="text-center mt-3">
+        <a href="{% url 'UserLogin' %}" class="text-muted small">Already have an account? Login</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

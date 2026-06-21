@@ -1,0 +1,107 @@
+{% extends 'users/userbase.html' %}
+{% block title %}WBC Classification — Predict{% endblock %}
+{% block page_title %}Classify WBC Image{% endblock %}
+{% block content %}
+<div class="row g-4">
+
+  <!-- Upload card -->
+  <div class="col-md-5">
+    <div class="card p-4 h-100">
+      <h5 class="fw-bold mb-3"><i class="bi bi-upload me-2 text-primary"></i>Upload Image</h5>
+      <form method="POST" enctype="multipart/form-data" id="uploadForm">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label text-muted small">Select a WBC microscopy image (JPG/PNG)</label>
+          <input type="file" name="image" class="form-control" accept="image/*" required
+                 onchange="previewImage(event)">
+        </div>
+        <div id="previewBox" class="mb-3 text-center d-none">
+          <img id="preview" src="#" alt="Preview" class="img-fluid rounded" style="max-height:200px;">
+        </div>
+        <button type="submit" class="btn btn-primary w-100 fw-semibold" id="predictBtn">
+          <i class="bi bi-search me-2"></i>Classify
+        </button>
+      </form>
+
+      <hr class="my-4">
+      <div>
+        <p class="text-muted small fw-semibold mb-2">Supported Classes</p>
+        <span class="badge bg-light text-dark border me-1 mb-1">BASOPHIL</span>
+        <span class="badge bg-light text-dark border me-1 mb-1">EOSINOPHIL</span>
+        <span class="badge bg-light text-dark border me-1 mb-1">LYMPHOCYTE</span>
+        <span class="badge bg-light text-dark border me-1 mb-1">MONOCYTE</span>
+        <span class="badge bg-light text-dark border me-1 mb-1">NEUTROPHIL</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result card -->
+  <div class="col-md-7">
+    {% if error_msg %}
+      <div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i>{{ error_msg }}</div>
+    {% endif %}
+
+    {% if predicted_class %}
+    <div class="card p-4 mb-3" style="border-left:5px solid #4361ee;">
+      <div class="row align-items-center">
+        <div class="col-md-5 text-center">
+          <img src="{{ image_url }}" alt="Uploaded" class="img-fluid rounded shadow" style="max-height:220px;">
+        </div>
+        <div class="col-md-7">
+          <p class="text-muted small mb-1">Prediction Result</p>
+          <h3 class="fw-bold text-primary">{{ predicted_class }}</h3>
+          <p class="text-muted small">{{ wbc_description }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confidence scores -->
+    <div class="card p-4">
+      <h6 class="fw-semibold mb-3">Confidence Scores</h6>
+      {% for item in confidence_scores %}
+      <div class="mb-2">
+        <div class="d-flex justify-content-between mb-1">
+          <span class="small fw-semibold {% if item.class == predicted_class %}text-primary{% else %}text-muted{% endif %}">
+            {{ item.class }}
+          </span>
+          <span class="small text-muted">{{ item.score }}%</span>
+        </div>
+        <div class="progress" style="height:8px;border-radius:4px;">
+          <div class="progress-bar {% if item.class == predicted_class %}bg-primary{% else %}bg-secondary{% endif %}"
+               role="progressbar" style="width:{{ item.bar }}%;">
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="card p-5 text-center" style="min-height:300px;display:flex;align-items:center;justify-content:center;flex-direction:column;">
+      <i class="bi bi-image text-muted" style="font-size:4rem;"></i>
+      <h5 class="text-muted mt-3">Upload an image to see the prediction</h5>
+      <p class="text-muted small">The model will classify it as one of 5 WBC types.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function previewImage(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    document.getElementById('preview').src = ev.target.result;
+    document.getElementById('previewBox').classList.remove('d-none');
+  };
+  reader.readAsDataURL(file);
+}
+document.getElementById('uploadForm').addEventListener('submit', function() {
+  const btn = document.getElementById('predictBtn');
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Classifying...';
+  btn.disabled = true;
+});
+</script>
+{% endblock %}
